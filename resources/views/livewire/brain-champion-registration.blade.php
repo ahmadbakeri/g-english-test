@@ -550,7 +550,7 @@
                                             {{ $q['class_label'] }}
                                         </span>
                                         <span class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200">
-                                            {{ $maxSlots === 2 ? 'Maks. 2 Peserta / Sekolah' : 'Maks. 1 Peserta / Sekolah' }}
+                                            {{ $maxSlots === 2 ? 'Maks. 2 Peserta / Sekolah (Peserta 2 Opsional)' : 'Maks. 1 Peserta / Sekolah' }}
                                         </span>
                                     </div>
 
@@ -589,11 +589,12 @@
                                     @for($slotIdx = 0; $slotIdx < $maxSlots; $slotIdx++)
                                         @php
                                             $slotLocked = $slotIdx >= $availableSlots;
+                                            $isOptionalSlot = $slotIdx > 0;
                                         @endphp
                                         <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 {{ $slotLocked ? 'opacity-60' : '' }}">
                                             <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
                                                 <span class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider {{ $slotLocked ? 'text-rose-600 dark:text-rose-400' : 'text-genza-blue dark:text-genza-yellow' }}">
-                                                    <span>Peserta {{ $slotIdx + 1 }} ({{ $q['class_label'] }})</span>
+                                                    <span>Peserta {{ $slotIdx + 1 }} ({{ $q['class_label'] }}){{ $isOptionalSlot ? ' — Opsional' : '' }}</span>
                                                 </span>
 
                                                 @if($isFull)
@@ -603,6 +604,10 @@
                                                 @elseif($slotLocked)
                                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300">
                                                         SLOT TERKUNCI (SISA KUOTA {{ $q['global_remaining'] }})
+                                                    </span>
+                                                @elseif($isOptionalSlot)
+                                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">
+                                                        Opsional (Boleh Dikosongkan)
                                                     </span>
                                                 @else
                                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
@@ -614,7 +619,7 @@
                                             <!-- Row 1 of Participant Slot: NISN, Nama Siswa, Jenis Kelamin, No. HP Siswa -->
                                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-3.5">
                                                 <div>
-                                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 truncate mb-1">NISN (10 Digit) <span class="text-rose-500">*</span></label>
+                                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 truncate mb-1">NISN (10 Digit) @if(!$isOptionalSlot)<span class="text-rose-500">*</span>@endif</label>
                                                     <input type="text"
                                                            maxlength="10"
                                                            inputmode="numeric"
@@ -625,7 +630,7 @@
                                                 </div>
 
                                                 <div>
-                                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 truncate mb-1">Nama Lengkap Siswa <span class="text-rose-500">*</span></label>
+                                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 truncate mb-1">Nama Lengkap Siswa @if(!$isOptionalSlot)<span class="text-rose-500">*</span>@endif</label>
                                                     <input type="text"
                                                            wire:model="participants.{{ $grade }}.{{ $slotIdx }}.name"
                                                            @disabled($slotLocked)
@@ -634,7 +639,7 @@
                                                 </div>
 
                                                 <div>
-                                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 truncate mb-1">Jenis Kelamin <span class="text-rose-500">*</span></label>
+                                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 truncate mb-1">Jenis Kelamin @if(!$isOptionalSlot)<span class="text-rose-500">*</span>@endif</label>
                                                     <select wire:model="participants.{{ $grade }}.{{ $slotIdx }}.gender"
                                                             @disabled($slotLocked)
                                                             class="bc-input w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm disabled:cursor-not-allowed">
@@ -656,7 +661,7 @@
                                             <!-- Row 2 of Participant Slot: Data Ayah & Data Ibu -->
                                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                                                 <div>
-                                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 truncate mb-1">Nama Ibu / Wali <span class="text-rose-500">*</span></label>
+                                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 truncate mb-1">Nama Ibu / Wali @if(!$isOptionalSlot)<span class="text-rose-500">*</span>@endif</label>
                                                     <input type="text"
                                                            wire:model="participants.{{ $grade }}.{{ $slotIdx }}.mother_name"
                                                            @disabled($slotLocked)
@@ -665,7 +670,7 @@
                                                 </div>
 
                                                 <div>
-                                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 truncate mb-1">No. HP / WA Ibu <span class="text-rose-500">*</span></label>
+                                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 truncate mb-1">No. HP / WA Ibu @if(!$isOptionalSlot)<span class="text-rose-500">*</span>@endif</label>
                                                     <input type="text"
                                                            wire:model="participants.{{ $grade }}.{{ $slotIdx }}.mother_phone"
                                                            @disabled($slotLocked)
