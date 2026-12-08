@@ -382,6 +382,17 @@ class BrainChampionRegistration extends Component
 
     public function submit(): void
     {
+        try {
+            $this->performSubmit();
+        } catch (ValidationException $e) {
+            $messages = collect($e->errors())->flatten()->values()->all();
+            $this->dispatch('registration-error', messages: $messages);
+            throw $e;
+        }
+    }
+
+    protected function performSubmit(): void
+    {
         $this->validate([
             'school_level' => 'required|in:SD,SMP',
             'school_name' => 'required|string|min:3|max:255',
@@ -668,6 +679,15 @@ class BrainChampionRegistration extends Component
         $this->excelNotice = null;
         $this->participants = [];
         $this->initializeParticipantSlots();
+
+        $this->dispatch(
+            'registration-success',
+            schoolName: $cleanSchoolName,
+            email: $cleanSchoolEmail,
+            username: $resolvedSchoolUsername,
+            password: $plainPassword,
+            count: count($createdRecords),
+        );
     }
 
     protected function generateUniqueBrainChampionCode(int $grade): string

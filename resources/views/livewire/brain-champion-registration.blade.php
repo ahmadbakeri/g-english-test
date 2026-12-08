@@ -258,7 +258,7 @@
 
             <!-- 3. SUCCESS CREDENTIAL CARD & PRINTABLE PARTICIPANT SUMMARY -->
             @if(count($registeredResults) > 0)
-                <div class="print-card glass-card rounded-3xl p-6 sm:p-8 mb-8 border-2 border-emerald-500 dark:border-emerald-500">
+                <div id="registration-success-card" class="print-card glass-card rounded-3xl p-6 sm:p-8 mb-8 border-2 border-emerald-500 dark:border-emerald-500">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200 dark:border-slate-700">
                         <div class="flex items-start gap-4">
                             <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-lg">
@@ -387,9 +387,9 @@
                     </span>
                 </div>
 
-                <form wire:submit="submit" class="p-6 sm:p-8 space-y-8">
+                <form wire:submit="submit" novalidate class="p-6 sm:p-8 space-y-8">
                     @if ($errors->any())
-                        <div class="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-5 py-4 rounded-2xl text-sm" role="alert">
+                        <div id="registration-error-box" class="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-5 py-4 rounded-2xl text-sm" role="alert">
                             <div class="font-extrabold mb-1">Mohon periksa kembali isian formulir:</div>
                             <ul class="list-disc pl-5 space-y-0.5 text-xs sm:text-sm">
                                 @foreach ($errors->all() as $error)
@@ -722,4 +722,114 @@
     <footer class="no-print py-6 text-center text-slate-500 dark:text-slate-400 text-xs sm:text-sm border-t border-slate-200/60 dark:border-slate-800">
         &copy; {{ date('Y') }} Genza English Center — G-English Brain Champion <span class="font-bold text-genza-blue dark:text-genza-yellow">"ONE MIND, ONE CHAMPION"</span>.
     </footer>
+
+    <!-- Pop-up Modal: Error / Validasi -->
+    <div id="bc-error-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+        <div class="bg-white dark:bg-slate-900 border-2 border-rose-400 dark:border-rose-700 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl">
+            <div class="flex items-start gap-3.5 mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"></path></svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-black text-slate-900 dark:text-white">Data Belum Lengkap / Belum Sesuai</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">Mohon periksa dan lengkapi data berikut sebelum mendaftar:</p>
+                </div>
+            </div>
+            <ul id="bc-error-list" class="max-h-60 overflow-y-auto bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-2xl p-4 text-xs sm:text-sm text-rose-800 dark:text-rose-200 list-disc pl-8 space-y-1 mb-5"></ul>
+            <button type="button" onclick="closeBcErrorModal()" class="w-full py-3 px-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer">
+                Periksa &amp; Perbaiki Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Pop-up Modal: Pendaftaran Berhasil -->
+    <div id="bc-success-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+        <div class="bg-white dark:bg-slate-900 border-2 border-emerald-500 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl">
+            <div class="flex items-start gap-3.5 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-lg">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <div>
+                    <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">Pendaftaran Berhasil!</h3>
+                    <p id="bc-success-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-4 text-xs sm:text-sm space-y-1.5 mb-5">
+                <div class="font-extrabold text-emerald-800 dark:text-emerald-300 mb-1">Silakan cek email Anda (atau folder Spam/Promosi) untuk bukti &amp; akses login:</div>
+                <div><span class="text-slate-500 dark:text-slate-400">Email:</span> <strong id="bc-success-email" class="text-slate-900 dark:text-white"></strong></div>
+                <div><span class="text-slate-500 dark:text-slate-400">Username Sekolah:</span> <strong id="bc-success-username" class="font-mono text-genza-blue dark:text-genza-yellow"></strong></div>
+                <div><span class="text-slate-500 dark:text-slate-400">Password / PIN:</span> <strong id="bc-success-password" class="font-mono text-genza-blue dark:text-genza-yellow"></strong></div>
+            </div>
+
+            <button type="button" onclick="closeBcSuccessModal()" class="w-full py-3 px-5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer">
+                Lihat Kartu Peserta &amp; Cetak Bukti
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function closeBcErrorModal() {
+            const modal = document.getElementById('bc-error-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            const errBox = document.getElementById('registration-error-box');
+            if (errBox) {
+                errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function closeBcSuccessModal() {
+            const modal = document.getElementById('bc-success-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            const card = document.getElementById('registration-success-card');
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        window.addEventListener('registration-error', (event) => {
+            const detail = event.detail || {};
+            const messages = Array.isArray(detail.messages) ? detail.messages : [];
+            const list = document.getElementById('bc-error-list');
+            const modal = document.getElementById('bc-error-modal');
+            if (!list || !modal) return;
+
+            list.innerHTML = '';
+            (messages.length ? messages : ['Mohon lengkapi data yang wajib diisi.']).forEach((msg) => {
+                const li = document.createElement('li');
+                li.textContent = msg;
+                list.appendChild(li);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+
+        window.addEventListener('registration-success', (event) => {
+            const d = event.detail || {};
+            const modal = document.getElementById('bc-success-modal');
+            if (!modal) return;
+
+            const desc = document.getElementById('bc-success-desc');
+            const emailEl = document.getElementById('bc-success-email');
+            const userEl = document.getElementById('bc-success-username');
+            const passEl = document.getElementById('bc-success-password');
+
+            if (desc) {
+                desc.textContent = `Sebanyak ${d.count || 0} peserta dari ${d.schoolName || 'sekolah Anda'} telah berhasil terdaftar.`;
+            }
+            if (emailEl) emailEl.textContent = d.email || '-';
+            if (userEl) userEl.textContent = d.username || '-';
+            if (passEl) passEl.textContent = d.password || '-';
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+    </script>
 </div>
