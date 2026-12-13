@@ -16,7 +16,7 @@ use Filament\Models\Contracts\HasAvatar;
 use Filament\Panel;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['username', 'name', 'email', 'password', 'role', 'avatar_url'])]
+#[Fillable(['username', 'name', 'pic_name', 'pic_phone', 'email', 'password', 'role', 'avatar_url'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasAvatar
 {

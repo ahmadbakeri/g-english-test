@@ -575,12 +575,18 @@ class BrainChampionRegistration extends Component
                 $schoolUser = User::create([
                     'username' => $schoolUsername,
                     'name' => $cleanSchoolName,
+                    'pic_name' => trim($this->pic_name),
+                    'pic_phone' => $coordinatorPhone,
                     'email' => $resolvedEmail,
                     'password' => Hash::make($plainPassword),
                     'role' => 'school',
                 ]);
             } else {
-                $updates = ['password' => Hash::make($plainPassword)];
+                $updates = [
+                    'password' => Hash::make($plainPassword),
+                    'pic_name' => trim($this->pic_name),
+                    'pic_phone' => $coordinatorPhone,
+                ];
                 if (in_array($schoolUser->role, ['parent', 'school'], true)) {
                     $updates['name'] = $cleanSchoolName;
                     $updates['role'] = 'school';
