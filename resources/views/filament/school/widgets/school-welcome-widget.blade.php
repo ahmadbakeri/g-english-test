@@ -3,6 +3,10 @@
         $user = auth()->user();
         $photoUrl = $user?->photo_url;
         $initials = $user?->initials ?: 'SK';
+        $hasBcParticipants = $user && \App\Models\Student::where('school_user_id', $user->id)
+            ->where('student_type', 'external')
+            ->where('course_level', \App\Livewire\BrainChampionRegistration::EVENT_TAG)
+            ->exists();
     @endphp
 
     <div class="gx-welcome-hero">
@@ -35,6 +39,15 @@
                 <x-heroicon-o-user-plus style="width: 1rem; height: 1rem; color: #ffffff;" />
                 <span>Kelola / Tambah Peserta BC</span>
             </a>
+            @if($hasBcParticipants)
+                <a href="{{ route('report.brain-champion-cards-all') }}"
+                   target="_blank"
+                   class="gx-welcome-date-pill"
+                   style="background:#2563eb; color:#ffffff; font-weight:800; text-decoration:none;">
+                    <x-heroicon-o-printer style="width: 1rem; height: 1rem; color: #ffffff;" />
+                    <span>Cetak Semua Kartu Peserta (2/A4)</span>
+                </a>
+            @endif
             <a href="{{ asset('juknis/Juknis-Lomba-Brain-Champion-G-English.pdf') }}?v=2"
                download="Juknis-Lomba-Brain-Champion-G-English.pdf"
                target="_blank"
