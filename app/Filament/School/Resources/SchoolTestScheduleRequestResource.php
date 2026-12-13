@@ -27,6 +27,21 @@ class SchoolTestScheduleRequestResource extends Resource
     public static function getPluralModelLabel(): string { return 'Request Jadwal Tes'; }
     public static function getNavigationSort(): ?int { return 3; }
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
+    public static function canViewAny(): bool
+    {
+        return false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
