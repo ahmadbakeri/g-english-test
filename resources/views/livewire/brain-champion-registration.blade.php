@@ -447,6 +447,17 @@
                                        placeholder="{{ $school_level === 'SD' ? 'Contoh: SDN 1 Tanjung' : 'Contoh: SMPN 1 Tanjung' }}"
                                        required>
                                 <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Ketik nama resmi sekolah untuk mengecek sisa slot sekolah Anda.</p>
+                                @if($this->existingSchoolRegistered)
+                                    <div class="mt-2.5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-semibold space-y-2">
+                                        <div>
+                                            <strong>Sekolah "{{ trim($school_name) }}" sudah terdaftar!</strong> Silakan hubungi <strong>Guru Pendamping</strong> untuk menambah atau mengubah peserta melalui <strong>Akun Sekolah</strong>.
+                                        </div>
+                                        <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-genza-blue text-white font-bold text-[11px] hover:bg-[#083568] transition">
+                                            <span>Login Akun Sekolah</span>
+                                            <span>&rarr;</span>
+                                        </a>
+                                    </div>
+                                @endif
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 truncate mb-1.5">Nama Guru Pendamping <span class="text-rose-500">*</span></label>
@@ -500,7 +511,7 @@
                                         Biodata Peserta Per Kelas ({{ $school_level === 'SD' ? 'SD/MI: Kelas 4, 5, 6' : 'SMP/MTs: Kelas 7, 8, 9' }})
                                     </h3>
                                     <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                                        Isi manual di bawah <strong>ATAU</strong> unduh Template Excel lalu upload untuk mengisi formulir secara otomatis!
+                                        Selama kuota kelas masih tersedia, <strong>wajib mengisi minimal 1 siswa (Peserta 1) di setiap tingkatan kelas</strong>{{ $school_level === 'SD' ? ' (Peserta 2 opsional)' : '' }}. Jika kuota suatu kelas sudah penuh (35/35), cukup isi kelas yang masih tersedia. Bisa isi manual atau upload Excel!
                                     </p>
                                 </div>
                             </div>

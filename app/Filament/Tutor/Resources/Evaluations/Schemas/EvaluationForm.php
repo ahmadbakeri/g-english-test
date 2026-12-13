@@ -16,20 +16,17 @@ class EvaluationForm
                 \Filament\Forms\Components\Select::make('student_id')
                     ->label(__('Student'))
                     ->options(function () {
-                        $tutor = auth()->user()->tutor;
-                        if (!$tutor) return [];
-                        return \App\Models\Student::whereHas('classes', function ($q) use ($tutor) {
-                            $q->where('tutor_id', $tutor->id);
-                        })->pluck('name', 'id');
+                        return \App\Models\Student::where(fn ($q) => $q->where('student_type', 'internal')->orWhereNull('student_type'))
+                            ->where('is_active', true)
+                            ->orderBy('name')
+                            ->pluck('name', 'id');
                     })
                     ->searchable()
                     ->required(),
                 \Filament\Forms\Components\Select::make('subject_id')
                     ->label(__('Subject'))
                     ->options(function () {
-                        $tutor = auth()->user()->tutor;
-                        if (!$tutor) return [];
-                        return \App\Models\Subject::whereIn('id', \App\Models\ClassRoom::where('tutor_id', $tutor->id)->pluck('subject_id'))->pluck('name', 'id');
+                        return \App\Models\Subject::orderBy('name')->pluck('name', 'id');
                     })
                     ->searchable()
                     ->required(),

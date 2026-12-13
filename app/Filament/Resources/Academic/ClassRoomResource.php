@@ -48,10 +48,10 @@ class ClassRoomResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->with(['academicYear', 'subject', 'tutor', 'schedules']);
+        $query = parent::getEloquentQuery()->with(['academicYear', 'subject', 'tutor', 'schedules.tutor']);
 
         if (auth()->user()->isTutor() && auth()->user()->tutor) {
-            $query->where('tutor_id', auth()->user()->tutor->id);
+            $query->where('is_active', true);
         }
 
         return $query;
@@ -90,51 +90,74 @@ class ClassRoomResource extends Resource
                         ->default(true),
                 ])->columns(3),
 
-            \Filament\Schemas\Components\Section::make(__('Class Schedule'))
-                ->description('Atur hari, jam mulai/selesai, dan tutor pengajar untuk setiap sesi mingguan.')
+            \Filament\Schemas\Components\Section::make('Jadwal Kelas & Rolling Guru')
+                ->description('Atur rolling tutor pengajar per hari (misal: Selasa Hana, Rabu Bakeri, Sabtu Icshan). Tambahkan 1 blok per guru beserta hari & jam mengajarnya.')
                 ->icon('heroicon-o-calendar-days')
                 ->schema([
                     Forms\Components\Repeater::make('schedules')
                         ->label('')
                         ->relationship()
                         ->schema([
-                            Forms\Components\Select::make('day')
-                                ->label(__('Day'))
-                                ->options([
-                                    'Monday' => __('Monday'),
-                                    'Tuesday' => __('Tuesday'),
-                                    'Wednesday' => __('Wednesday'),
-                                    'Thursday' => __('Thursday'),
-                                    'Friday' => __('Friday'),
-                                    'Saturday' => __('Saturday'),
-                                    'Sunday' => __('Sunday'),
-                                ])->required(),
-                            Forms\Components\TimePicker::make('start_time')
-                                ->label(__('Start Time'))
-                                ->translateLabel()
-                                ->required(),
-                            Forms\Components\TimePicker::make('end_time')
-                                ->label(__('End Time'))
-                                ->translateLabel()
-                                ->required(),
                             Forms\Components\Select::make('tutor_id')
-                                ->label(__('Teaching Tutor'))
-                                ->options(Tutor::where('is_active', true)->pluck('name', 'id'))
+                                ->label('Guru / Tutor Pengajar')
+                                ->options(Tutor::where('is_active', true)->orderBy('name')->pluck('name', 'id'))
                                 ->searchable()
-                                ->nullable(),
-                        ])->columns(4)
-                        ->addActionLabel('Tambah Jadwal')
-                        ->defaultItems(1),
+                                ->required(),
+                            Forms\Components\Repeater::make('schedule_items')
+                                ->label('Hari & Jam Mengajar')
+                                ->schema([
+                                    Forms\Components\Select::make('day')
+                                        ->label(__('Day'))
+                                        ->options([
+                                            'Monday' => 'Senin (Monday)',
+                                            'Tuesday' => 'Selasa (Tuesday)',
+                                            'Wednesday' => 'Rabu (Wednesday)',
+                                            'Thursday' => 'Kamis (Thursday)',
+                                            'Friday' => 'Jumat (Friday)',
+                                            'Saturday' => 'Sabtu (Saturday)',
+                                            'Sunday' => 'Minggu (Sunday)',
+                                        ])->required(),
+                                    Forms\Components\TimePicker::make('start_time')
+                                        ->label(__('Start Time'))
+                                        ->translateLabel()
+                                        ->required(),
+                                    Forms\Components\TimePicker::make('end_time')
+                                        ->label(__('End Time'))
+                                        ->translateLabel()
+                                        ->required(),
+                                ])->columns(3)
+                                ->addActionLabel('Tambah Hari / Jam')
+                                ->defaultItems(1)
+                                ->columnSpanFull(),
+                        ])
+                        ->addActionLabel('Tambah Guru Rolling')
+                        ->defaultItems(0)
+                        ->collapsible(),
                 ]),
 
-            \Filament\Schemas\Components\Section::make(__('Student List'))
-                ->description('Pilih siswa yang terdaftar di dalam kelas ini.')
+            \Filament\Schemas\Components\Section::make('Daftar Siswa (Bisa Lintas Kelas / Multi-Jenjang)')
+                ->description('Satu kelas (misal Survival English) dapat diisi siswa dari berbagai tingkatan kelas sekaligus (misal Kelas 4, 5, dan 6).')
                 ->icon('heroicon-o-user-group')
                 ->schema([
                     Forms\Components\Select::make('students')
                         ->label(__('Student'))
                         ->multiple()
-                        ->relationship('students', 'name')
+                        ->relationship(
+                            name: 'students',
+                            titleAttribute: 'name',
+                            modifyQueryUsing: fn (Builder $query) => $query
+                                ->where(fn (Builder $q) => $q->where('student_type', 'internal')->orWhereNull('student_type'))
+                                ->orderBy('name')
+                        )
+                        ->getOptionLabelFromRecordUsing(function (\App\Models\Student $record): string {
+                            $parts = array_filter([
+                                $record->class_name,
+                                $record->education_level,
+                                $record->school_name,
+                            ]);
+                            $meta = count($parts) > 0 ? ' (' . implode(' • ', $parts) . ')' : '';
+                            return "{$record->name}{$meta}";
+                        })
                         ->preload()
                         ->searchable(),
                 ]),
@@ -174,12 +197,30 @@ class ClassRoomResource extends Resource
                     ->label(__('Homeroom Teacher'))
                     ->placeholder('-')
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('schedules.day')
-                    ->label(__('Schedule'))
-                    ->badge()
-                    ->color('gray')
-                    ->separator(', ')
-                    ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('rolling_schedules')
+                    ->label('Jadwal & Guru Rolling')
+                    ->getStateUsing(function (ClassRoom $record): string {
+                        $dayMap = [
+                            'Monday' => 'Senin',
+                            'Tuesday' => 'Selasa',
+                            'Wednesday' => 'Rabu',
+                            'Thursday' => 'Kamis',
+                            'Friday' => 'Jumat',
+                            'Saturday' => 'Sabtu',
+                            'Sunday' => 'Minggu',
+                        ];
+                        $chunks = [];
+                        foreach ($record->schedules as $sched) {
+                            $tutorName = $sched->tutor?->name ?? 'Tanpa Guru';
+                            $days = collect($sched->schedule_items ?? [])
+                                ->map(fn ($item) => $dayMap[$item['day'] ?? ''] ?? ($item['day'] ?? ''))
+                                ->filter()
+                                ->implode('/');
+                            $chunks[] = $days !== '' ? "{$days}: {$tutorName}" : $tutorName;
+                        }
+                        return count($chunks) > 0 ? implode(' | ', $chunks) : '-';
+                    })
+                    ->wrap(),
                 Tables\Columns\TextColumn::make('capacity')
                     ->label(__('Capacity'))
                     ->numeric()

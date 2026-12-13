@@ -31,8 +31,13 @@ class TutorTodayScheduleWidget extends TableWidget
             ->query(
                 fn (): Builder => ClassSchedule::query()
                     ->whereJsonContains('schedule_items', ['day' => $today])
-                    ->when($tutorId, fn ($q) => $q->whereHas('classRoom', fn ($q2) => $q2->where('tutor_id', $tutorId)))
-                    
+                    ->when($tutorId, fn ($q) => $q->where(function ($sub) use ($tutorId) {
+                        $sub->where('tutor_id', $tutorId)
+                            ->orWhere(function ($fallback) use ($tutorId) {
+                                $fallback->whereNull('tutor_id')
+                                    ->whereHas('classRoom', fn ($q2) => $q2->where('tutor_id', $tutorId));
+                            });
+                    }))
             )
             ->columns([
                 \Filament\Tables\Columns\Layout\Split::make([

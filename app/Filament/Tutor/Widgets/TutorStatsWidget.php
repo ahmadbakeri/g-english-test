@@ -28,8 +28,8 @@ class TutorStatsWidget extends BaseStatsOverviewWidget
             ];
         }
 
-        $totalClasses = ClassRoom::where('tutor_id', $tutor->id)->where('is_active', true)->count();
-        $totalStudents = ClassRoom::where('tutor_id', $tutor->id)
+        $totalClasses = ClassRoom::forTutor($tutor->id)->where('is_active', true)->count();
+        $totalStudents = ClassRoom::forTutor($tutor->id)
             ->where('is_active', true)
             ->withCount('students')
             ->get()

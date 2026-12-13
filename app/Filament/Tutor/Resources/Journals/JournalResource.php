@@ -73,7 +73,9 @@ class JournalResource extends Resource
                     ->schema([
                         Select::make('class_id')
                             ->label(__('Class Room'))
-                            ->relationship('classRoom', 'name', fn (Builder $query) => $query->where('tutor_id', auth()->user()->tutor->id))
+                            ->relationship('classRoom', 'name', fn (Builder $query) => $query->where('is_active', true)->orderBy('name'))
+                            ->searchable()
+                            ->preload()
                             ->required(),
                         Hidden::make('tutor_id')
                             ->default(fn () => auth()->user()->tutor->id)

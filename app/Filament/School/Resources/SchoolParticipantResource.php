@@ -31,9 +31,9 @@ class SchoolParticipantResource extends Resource
     protected static ?string $slug = 'school-participants';
     protected static ?int $navigationSort = 1;
 
-    public static function getNavigationLabel(): string { return __('Participant Delegation'); }
-    public static function getModelLabel(): string { return __('Brain Champion Participant'); }
-    public static function getPluralModelLabel(): string { return __('Brain Champion Participant Delegations'); }
+    public static function getNavigationLabel(): string { return 'Peserta Brain Champion'; }
+    public static function getModelLabel(): string { return 'Peserta Brain Champion'; }
+    public static function getPluralModelLabel(): string { return 'Daftar Peserta Brain Champion'; }
 
     public static function canViewAny(): bool
     {
@@ -67,10 +67,37 @@ class SchoolParticipantResource extends Resource
         $user = auth()->user();
         $level = SchoolQuotaOverviewWidget::resolveSchoolLevelForUser($user);
         $grades = $level === 'SMP' ? [7, 8, 9] : [4, 5, 6];
+        $normalizedSchool = BrainChampionRegistration::normalizeSchoolName((string) ($user?->name ?? ''));
+
+        $bcStudents = Student::query()
+            ->select(['class_name', 'school_name', 'school_user_id'])
+            ->where('student_type', 'external')
+            ->where('course_level', BrainChampionRegistration::EVENT_TAG)
+            ->get();
 
         $options = [];
         foreach ($grades as $g) {
-            $options["Kelas {$g}"] = "Kelas {$g}";
+            $label = "Kelas {$g}";
+            $maxPerSchool = BrainChampionRegistration::maxPerSchoolForGrade($g);
+            $gradeRows = $bcStudents->filter(fn ($r) => trim((string) $r->class_name) === $label);
+            $globalUsed = $gradeRows->count();
+            $globalRemaining = max(0, BrainChampionRegistration::MAX_QUOTA_PER_GRADE - $globalUsed);
+            $schoolUsed = $gradeRows->filter(function ($r) use ($user, $normalizedSchool) {
+                if ($user && (int) $r->school_user_id === (int) $user->id) {
+                    return true;
+                }
+                return $normalizedSchool !== ''
+                    && BrainChampionRegistration::normalizeSchoolName((string) $r->school_name) === $normalizedSchool;
+            })->count();
+            $schoolRemaining = max(0, $maxPerSchool - $schoolUsed);
+
+            $statusText = $globalRemaining === 0
+                ? 'KUOTA PENUH 35/35'
+                : ($schoolRemaining === 0
+                    ? "Slot Sekolah Penuh ({$schoolUsed}/{$maxPerSchool})"
+                    : "Sisa Slot Sekolah: {$schoolRemaining}/{$maxPerSchool} • Kuota Global: {$globalUsed}/35");
+
+            $options[$label] = "{$label} — {$statusText}";
         }
         return $options;
     }
@@ -89,25 +116,24 @@ class SchoolParticipantResource extends Resource
         $user = auth()->user();
         $normalizedSchool = BrainChampionRegistration::normalizeSchoolName((string) ($user?->name ?? ''));
 
-        $globalUsed = Admission::where('course_level', BrainChampionRegistration::EVENT_TAG)
-            ->where('status', '!=', 'rejected')
+        $gradeRows = Student::query()
+            ->select(['school_user_id', 'school_name'])
+            ->where('student_type', 'external')
+            ->where('course_level', BrainChampionRegistration::EVENT_TAG)
             ->where('class_name', $classLabel)
-            ->count();
+            ->get();
 
-        if ($globalUsed >= BrainChampionRegistration::MAX_QUOTA_PER_GRADE) {
+        if ($gradeRows->count() >= BrainChampionRegistration::MAX_QUOTA_PER_GRADE) {
             return true;
         }
 
-        $schoolUsed = Admission::where('course_level', BrainChampionRegistration::EVENT_TAG)
-            ->where('status', '!=', 'rejected')
-            ->where('class_name', $classLabel)
-            ->where(function ($q) use ($user, $normalizedSchool) {
-                $q->where('school_user_id', $user?->id);
-                if ($normalizedSchool !== '') {
-                    $q->orWhereRaw('TRIM(UPPER(school_name)) = ?', [$normalizedSchool]);
-                }
-            })
-            ->count();
+        $schoolUsed = $gradeRows->filter(function ($r) use ($user, $normalizedSchool) {
+            if ($user && (int) $r->school_user_id === (int) $user->id) {
+                return true;
+            }
+            return $normalizedSchool !== ''
+                && BrainChampionRegistration::normalizeSchoolName((string) $r->school_name) === $normalizedSchool;
+        })->count();
 
         return $schoolUsed >= $maxPerSchool;
     }
@@ -167,40 +193,40 @@ class SchoolParticipantResource extends Resource
                             ->columnSpanFull(),
                     ])->columns(3),
 
-                Section::make('Data Orang Tua')
-                    ->description('Informasi lengkap Ayah, Ibu, dan Kontak Orang Tua / Wali peserta.')
+                Section::make('Data Orang Tua / Wali')
+                    ->description('Wajib isi Nama & No. WA Kontak Utama Orang Tua/Wali. Data detail Ayah/Ibu lainnya bersifat opsional.')
                     ->icon('heroicon-o-users')
                     ->schema([
-                        TextInput::make('father_name')
-                            ->label('Nama Ayah')
-                            ->maxLength(255),
-                        TextInput::make('father_phone')
-                            ->label('No. HP / WA Ayah')
-                            ->tel()
-                            ->maxLength(25),
-                        TextInput::make('father_job')
-                            ->label('Pekerjaan Ayah')
-                            ->maxLength(255),
-                        TextInput::make('mother_name')
-                            ->label('Nama Ibu')
-                            ->maxLength(255),
-                        TextInput::make('mother_phone')
-                            ->label('No. HP / WA Ibu')
-                            ->tel()
-                            ->maxLength(25),
-                        TextInput::make('mother_job')
-                            ->label('Pekerjaan Ibu')
-                            ->maxLength(255),
                         TextInput::make('parent_name')
-                            ->label('Nama Kontak Utama (Orang Tua / Wali)')
+                            ->label('Nama Orang Tua / Wali (Wajib)')
                             ->required()
                             ->maxLength(255),
                         TextInput::make('parent_phone')
-                            ->label('No. HP / WA Kontak Utama')
+                            ->label('No. HP / WA Orang Tua (Wajib)')
                             ->tel()
                             ->required()
                             ->maxLength(25),
-                    ])->columns(3),
+                        TextInput::make('mother_name')
+                            ->label('Nama Ibu (Opsional)')
+                            ->maxLength(255),
+                        TextInput::make('mother_phone')
+                            ->label('No. HP / WA Ibu (Opsional)')
+                            ->tel()
+                            ->maxLength(25),
+                        TextInput::make('father_name')
+                            ->label('Nama Ayah (Opsional)')
+                            ->maxLength(255),
+                        TextInput::make('father_phone')
+                            ->label('No. HP / WA Ayah (Opsional)')
+                            ->tel()
+                            ->maxLength(25),
+                        TextInput::make('father_job')
+                            ->label('Pekerjaan Ayah (Opsional)')
+                            ->maxLength(255),
+                        TextInput::make('mother_job')
+                            ->label('Pekerjaan Ibu (Opsional)')
+                            ->maxLength(255),
+                    ])->columns(2),
             ]);
     }
 

@@ -333,49 +333,14 @@ class AdmissionResource extends Resource
                         ->icon('heroicon-o-check-badge')
                         ->color('success')
                         ->requiresConfirmation()
-                        ->visible(fn (Admission $record) => $record->status === 'pending' && $record->amount_paid >= 600000)
+                        ->visible(fn (Admission $record) => $record->status === 'pending')
                         ->action(function (Admission $record) {
                             $record->update(['status' => 'approved']);
-
-                            $lastStudent = \App\Models\Student::where('nis', 'like', 'GES%')
-                                ->orderBy('nis', 'desc')
-                                ->first();
-
-                            if ($lastStudent && preg_match('/^GES(\d+)$/', $lastStudent->nis, $matches)) {
-                                $nextNumber = intval($matches[1]) + 1;
-                                $newNis = 'GES' . $nextNumber;
-                            } else {
-                                $newNis = 'GES481101';
-                            }
-
-                            \App\Models\Student::create([
-                                'name' => $record->name,
-                                'nis' => $newNis,
-                                'student_type' => $record->student_type ?? 'internal',
-                                'gender' => $record->gender ?? 'L',
-                                'birth_date' => $record->birth_date,
-                                'address' => $record->address,
-                                'phone' => $record->phone,
-                                'mother_name' => $record->mother_name,
-                                'mother_phone' => $record->mother_phone,
-                                'mother_email' => $record->mother_email,
-                                'mother_job' => $record->mother_job,
-                                'father_name' => $record->father_name,
-                                'father_phone' => $record->father_phone,
-                                'father_email' => $record->father_email,
-                                'father_job' => $record->father_job,
-                                'birth_place' => $record->birth_place,
-                                'religion' => $record->religion,
-                                'social_media' => $record->social_media,
-                                'education_level' => $record->education_level,
-                                'course_level' => $record->course_level,
-                                'class_name' => $record->class_name,
-                                'school_name' => $record->school_name,
-                                'is_active' => true,
-                            ]);
+                            $student = $record->ensureInternalStudentCreated();
 
                             \Filament\Notifications\Notification::make()
                                 ->title(__('Student successfully admitted and student data created.'))
+                                ->body($student ? "NIS: {$student->nis} ({$student->name}) sudah masuk ke Kelola Siswa Internal." : null)
                                 ->success()
                                 ->send();
                         }),

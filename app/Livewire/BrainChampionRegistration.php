@@ -329,6 +329,37 @@ class BrainChampionRegistration extends Component
         return preg_replace('/\s+/', ' ', mb_strtoupper(trim($schoolName))) ?? '';
     }
 
+    public function getExistingSchoolRegisteredProperty(): bool
+    {
+        $normalized = self::normalizeSchoolName($this->school_name);
+        if (mb_strlen($normalized) < 3) {
+            return false;
+        }
+
+        return $this->isSchoolAlreadyRegistered($normalized);
+    }
+
+    protected function isSchoolAlreadyRegistered(string $normalizedSchool): bool
+    {
+        if ($normalizedSchool === '') {
+            return false;
+        }
+
+        $hasSchoolAccount = User::where('role', 'school')
+            ->pluck('name')
+            ->contains(fn ($name) => self::normalizeSchoolName((string) $name) === $normalizedSchool);
+
+        if ($hasSchoolAccount) {
+            return true;
+        }
+
+        return Student::query()
+            ->where('student_type', 'external')
+            ->where('course_level', self::EVENT_TAG)
+            ->pluck('school_name')
+            ->contains(fn ($name) => self::normalizeSchoolName((string) $name) === $normalizedSchool);
+    }
+
     /**
      * Compute real-time quota status for all grades (4..9) and current school.
      *
@@ -415,12 +446,25 @@ class BrainChampionRegistration extends Component
         $coordinatorPhone = preg_replace('/\s+/', '', trim($this->pic_phone)) ?: trim($this->pic_phone);
         $cleanSchoolEmail = strtolower(trim($this->school_email));
 
+        if ($this->isSchoolAlreadyRegistered($normalizedSchool)) {
+            throw ValidationException::withMessages([
+                'school_name' => "Sekolah {$cleanSchoolName} sudah terdaftar sebelumnya. Silakan hubungi Guru Pendamping untuk menambah atau mengubah peserta melalui Akun Sekolah di menu Login Sekolah (/login).",
+            ]);
+        }
+
+        $quotaSummary = $this->quotaSummary;
+
         // Collect & validate non-empty participant entries from active grades
         $entriesByGrade = [];
         $validationErrors = [];
         $totalSubmitted = 0;
 
         foreach ($activeGrades as $grade) {
+            $gradeQuota = $quotaSummary[$grade] ?? null;
+            if ($gradeQuota && $gradeQuota['is_full']) {
+                continue;
+            }
+
             $maxSlots = self::maxPerSchoolForGrade($grade);
             $gradeSlots = $this->participants[$grade] ?? [];
 
@@ -471,6 +515,11 @@ class BrainChampionRegistration extends Component
                     'phone' => $phone !== '' ? $phone : $parentPhone,
                 ];
                 $totalSubmitted++;
+            }
+
+            if (empty($entriesByGrade[$grade])) {
+                $remainingSeats = $gradeQuota ? $gradeQuota['global_remaining'] : self::MAX_QUOTA_PER_GRADE;
+                $validationErrors["participants.{$grade}.0.name"] = "Kuota Kelas {$grade} masih tersedia ({$remainingSeats} kursi). Sekolah wajib mengisi minimal 1 siswa (Peserta 1) pada Kelas {$grade} (Peserta 2 untuk SD bersifat opsional).";
             }
         }
 

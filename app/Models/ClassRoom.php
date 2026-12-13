@@ -71,4 +71,12 @@ class ClassRoom extends Model
     {
         return $this->hasMany(ClassSchedule::class, 'class_id');
     }
+
+    public function scopeForTutor(\Illuminate\Database\Eloquent\Builder $query, int $tutorId): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->where(function (\Illuminate\Database\Eloquent\Builder $q) use ($tutorId) {
+            $q->where('tutor_id', $tutorId)
+                ->orWhereHas('schedules', fn (\Illuminate\Database\Eloquent\Builder $s) => $s->where('tutor_id', $tutorId));
+        });
+    }
 }

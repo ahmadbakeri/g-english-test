@@ -23,12 +23,18 @@
                 </div>
                 <h2 class="gx-welcome-title">Selamat Datang, {{ $user?->name }}</h2>
                 <p class="gx-welcome-sub">
-                    <span>G-English Brain Champion — Kelola delegasi peserta sekolah &amp; cetak kartu resmi.</span>
+                    <span>G-English Brain Champion — Klik <strong>Kelola / Tambah Peserta BC</strong> di samping untuk menambah peserta (manual / Excel) &amp; mencetak kartu resmi.</span>
                 </p>
             </div>
         </div>
 
         <div class="gx-welcome-actions" style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+            <a href="{{ \App\Filament\School\Resources\SchoolParticipantResource::getUrl('index') }}"
+               class="gx-welcome-date-pill"
+               style="background:#10b981; color:#ffffff; font-weight:800; text-decoration:none;">
+                <x-heroicon-o-user-plus style="width: 1rem; height: 1rem; color: #ffffff;" />
+                <span>Kelola / Tambah Peserta BC</span>
+            </a>
             <a href="{{ asset('juknis/Juknis-Lomba-Brain-Champion-G-English.pdf') }}?v=2"
                download="Juknis-Lomba-Brain-Champion-G-English.pdf"
                target="_blank"

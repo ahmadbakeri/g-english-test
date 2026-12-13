@@ -23,64 +23,21 @@ class ManageSchoolParticipants extends ManageRecords
 {
     protected static string $resource = SchoolParticipantResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Cara menambah peserta: klik "+ Tambah Peserta Brain Champion" untuk input manual, atau klik "Download Template Excel" lalu "Upload / Import Excel" untuk input sekaligus.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('download_template')
-                ->label('Download Template Excel (.xlsx)')
-                ->icon('heroicon-o-arrow-down-tray')
-                ->color('success')
-                ->action(function () {
-                    $schoolSlug = str()->slug(auth()->user()?->name ?: 'sekolah');
-                    return Excel::download(
-                        new BrainChampionStudentTemplateExport(auth()->id()),
-                        "template_brain_champion_{$schoolSlug}.xlsx"
-                    );
-                }),
-
-            Action::make('import_excel')
-                ->label('Upload / Import Excel (.xlsx)')
-                ->icon('heroicon-o-arrow-up-tray')
-                ->color('primary')
-                ->form([
-                    FileUpload::make('excel_file')
-                        ->label('Upload File Biodata Peserta (.xlsx)')
-                        ->disk('local')
-                        ->directory('brain_champion_imports')
-                        ->acceptedFileTypes([
-                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                            'application/vnd.ms-excel',
-                            'text/csv',
-                        ])
-                        ->required(),
-                ])
-                ->action(function (array $data): void {
-                    $filePath = storage_path('app/' . $data['excel_file']);
-                    if (!file_exists($filePath)) {
-                        $filePath = Storage::disk('local')->path($data['excel_file']);
-                    }
-
-                    $importer = new BrainChampionStudentImport(
-                        schoolUserId: auth()->id(),
-                        schoolName: auth()->user()?->name,
-                    );
-                    Excel::import($importer, $filePath);
-
-                    $summary = "Ditambahkan: {$importer->createdCount} peserta, Diperbarui: {$importer->updatedCount} peserta.";
-                    if ($importer->skippedCount > 0) {
-                        $summary .= " Dilewati: {$importer->skippedCount} baris (" . implode('; ', array_slice($importer->skipReasons, 0, 3)) . ').';
-                    }
-
-                    Notification::make()
-                        ->title('Proses Import Excel Selesai')
-                        ->body($summary)
-                        ->success()
-                        ->send();
-                }),
-
             CreateAction::make()
-                ->label('Tambah Peserta Delegasi')
-                ->icon('heroicon-o-plus')
+                ->label('Tambah Peserta Brain Champion')
+                ->icon('heroicon-o-user-plus')
+                ->color('primary')
+                ->slideOver()
+                ->modalWidth('4xl')
+                ->successNotificationTitle('Peserta Brain Champion berhasil ditambahkan!')
                 ->using(function (array $data): Student {
                     return DB::transaction(function () use ($data) {
                         $user = auth()->user();
@@ -97,9 +54,9 @@ class ManageSchoolParticipants extends ManageRecords
                         $maxPerSchool = BrainChampionRegistration::maxPerSchoolForGrade($grade);
                         $educationLevel = $grade <= 6 ? 'SD' : 'SMP';
 
-                        $lockedRows = Admission::query()
+                        $lockedRows = Student::query()
+                            ->where('student_type', 'external')
                             ->where('course_level', BrainChampionRegistration::EVENT_TAG)
-                            ->where('status', '!=', 'rejected')
                             ->where('class_name', $classLabel)
                             ->lockForUpdate()
                             ->get();
@@ -222,6 +179,58 @@ class ManageSchoolParticipants extends ManageRecords
 
                         return $student;
                     });
+                }),
+
+            Action::make('download_template')
+                ->label('Download Template Excel (.xlsx)')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->color('success')
+                ->action(function () {
+                    $schoolSlug = str()->slug(auth()->user()?->name ?: 'sekolah');
+                    return Excel::download(
+                        new BrainChampionStudentTemplateExport(auth()->id()),
+                        "template_brain_champion_{$schoolSlug}.xlsx"
+                    );
+                }),
+
+            Action::make('import_excel')
+                ->label('Upload / Import Excel (.xlsx)')
+                ->icon('heroicon-o-arrow-up-tray')
+                ->color('gray')
+                ->form([
+                    FileUpload::make('excel_file')
+                        ->label('Upload File Biodata Peserta (.xlsx)')
+                        ->disk('local')
+                        ->directory('brain_champion_imports')
+                        ->acceptedFileTypes([
+                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                            'application/vnd.ms-excel',
+                            'text/csv',
+                        ])
+                        ->required(),
+                ])
+                ->action(function (array $data): void {
+                    $filePath = storage_path('app/' . $data['excel_file']);
+                    if (!file_exists($filePath)) {
+                        $filePath = Storage::disk('local')->path($data['excel_file']);
+                    }
+
+                    $importer = new BrainChampionStudentImport(
+                        schoolUserId: auth()->id(),
+                        schoolName: auth()->user()?->name,
+                    );
+                    Excel::import($importer, $filePath);
+
+                    $summary = "Ditambahkan: {$importer->createdCount} peserta, Diperbarui: {$importer->updatedCount} peserta.";
+                    if ($importer->skippedCount > 0) {
+                        $summary .= " Dilewati: {$importer->skippedCount} baris (" . implode('; ', array_slice($importer->skipReasons, 0, 3)) . ').';
+                    }
+
+                    Notification::make()
+                        ->title('Proses Import Excel Selesai')
+                        ->body($summary)
+                        ->success()
+                        ->send();
                 }),
         ];
     }

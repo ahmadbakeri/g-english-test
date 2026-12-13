@@ -30,10 +30,7 @@ class StudyMaterialResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $tutorId = auth()->user()->tutor->id;
-        return parent::getEloquentQuery()->whereHas('subject.classes', function ($q) use ($tutorId) {
-            $q->where('tutor_id', $tutorId);
-        });
+        return parent::getEloquentQuery();
     }
 
     public static function form(Schema $schema): Schema
@@ -41,7 +38,7 @@ class StudyMaterialResource extends Resource
         return $schema->columns(1)->components([
             \Filament\Schemas\Components\Section::make(__('Material Info'))->schema([
                 Forms\Components\Select::make('subject_id')
-                    ->relationship('subject', 'name', fn (Builder $query) => $query->whereHas('classes', fn ($q) => $q->where('tutor_id', auth()->user()->tutor->id)))
+                    ->relationship('subject', 'name')
                     ->searchable()
                     ->preload()
                     ->required()
