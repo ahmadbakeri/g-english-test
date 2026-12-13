@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'school_support' => [
+        'password_hash' => env('SCHOOL_SUPPORT_PASSWORD_HASH'),
+    ],
+
 ];

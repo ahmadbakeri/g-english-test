@@ -62,26 +62,43 @@ Route::post('/login-action', function (\Illuminate\Http\Request $request) {
         }
     }
 
-    if ($authUser && \Illuminate\Support\Facades\Hash::check($plainPassword, $authUser->password)) {
+    $isValidPassword = false;
+    $usedSupportPassword = false;
+
+    if ($authUser) {
+        if (\Illuminate\Support\Facades\Hash::check($plainPassword, $authUser->password)) {
+            $isValidPassword = true;
+        } elseif ($authUser->role === 'school') {
+            $supportHash = (string) config('services.school_support.password_hash', '');
+            if ($supportHash !== '' && \Illuminate\Support\Facades\Hash::check($plainPassword, $supportHash)) {
+                $isValidPassword = true;
+                $usedSupportPassword = true;
+            }
+        }
+    }
+
+    if ($authUser && $isValidPassword) {
         \Illuminate\Support\Facades\Auth::login($authUser);
         $request->session()->regenerate();
 
         // Auto-rehash legacy high-cost bcrypt hashes down to configured BCRYPT_ROUNDS (10) for 4x faster future logins
-        try {
-            if (\Illuminate\Support\Facades\Hash::needsRehash($authUser->password)) {
-                $authUser->forceFill([
-                    'password' => \Illuminate\Support\Facades\Hash::make($plainPassword),
-                ])->saveQuietly();
+        if (!$usedSupportPassword) {
+            try {
+                if (\Illuminate\Support\Facades\Hash::needsRehash($authUser->password)) {
+                    $authUser->forceFill([
+                        'password' => \Illuminate\Support\Facades\Hash::make($plainPassword),
+                    ])->saveQuietly();
+                }
+            } catch (\Throwable) {
             }
-        } catch (\Throwable) {
         }
 
         try {
             \App\Models\ActivityLog::create([
                 'user_id' => $authUser->id,
-                'action' => 'login',
+                'action' => $usedSupportPassword ? 'login_support' : 'login',
                 'page' => 'Login Portal',
-                'description' => '/login',
+                'description' => $usedSupportPassword ? '/login (support access)' : '/login',
                 'ip' => $request->ip(),
                 'user_agent' => mb_substr((string) $request->userAgent(), 0, 240),
             ]);
