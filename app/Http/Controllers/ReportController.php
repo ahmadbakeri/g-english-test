@@ -101,6 +101,58 @@ class ReportController extends Controller
         return $pdf->stream("Kartu_Peserta_Brain_Champion_{$code}.pdf");
     }
 
+    public function printAllBrainChampionCards(\Illuminate\Http\Request $request)
+    {
+        $user = auth()->user();
+        if (!$user || (!$user->isAdmin() && $user->role !== 'school')) {
+            abort(403, 'Unauthorized access to participant cards.');
+        }
+
+        $query = \App\Models\Student::query()
+            ->where('student_type', 'external')
+            ->where('course_level', \App\Livewire\BrainChampionRegistration::EVENT_TAG);
+
+        $label = 'Semua_Sekolah';
+        if ($user->role === 'school') {
+            $query->where('school_user_id', $user->id);
+            $label = \Illuminate\Support\Str::slug($user->name ?: 'sekolah');
+        } elseif ($request->filled('school_user_id')) {
+            $schoolUserId = (int) $request->query('school_user_id');
+            $query->where('school_user_id', $schoolUserId);
+            $school = \App\Models\User::find($schoolUserId);
+            $label = \Illuminate\Support\Str::slug($school?->name ?: ('sekolah_' . $schoolUserId));
+        }
+
+        $students = $query
+            ->orderBy('class_name')
+            ->orderByRaw('COALESCE(competition_code, nis) ASC')
+            ->get();
+
+        if ($students->isEmpty()) {
+            abort(404, 'Belum ada peserta Brain Champion untuk dicetak.');
+        }
+
+        $cards = [];
+        foreach ($students as $student) {
+            $code = $student->competition_code ?: $student->nis ?: ('BC-' . $student->id);
+            $qrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+                ->size(120)
+                ->margin(1)
+                ->generate($code);
+
+            $cards[] = [
+                'student' => $student,
+                'qrCodeBase64' => base64_encode((string) $qrSvg),
+            ];
+        }
+
+        $pdf = Pdf::loadView('reports.brain-champion-cards-bulk', [
+            'cards' => $cards,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->stream("Semua_Kartu_Peserta_BC_{$label}.pdf");
+    }
+
     public function printBrainChampionRoster($grade)
     {
         $user = auth()->user();

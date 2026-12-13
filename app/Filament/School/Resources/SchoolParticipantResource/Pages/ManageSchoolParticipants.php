@@ -181,6 +181,17 @@ class ManageSchoolParticipants extends ManageRecords
                     });
                 }),
 
+            Action::make('print_all_cards')
+                ->label('Cetak Semua Kartu (2/A4)')
+                ->icon('heroicon-o-printer')
+                ->color('warning')
+                ->url(fn (): string => route('report.brain-champion-cards-all'))
+                ->openUrlInNewTab()
+                ->visible(fn (): bool => Student::where('school_user_id', auth()->id())
+                    ->where('student_type', 'external')
+                    ->where('course_level', BrainChampionRegistration::EVENT_TAG)
+                    ->exists()),
+
             Action::make('download_template')
                 ->label('Download Template Excel (.xlsx)')
                 ->icon('heroicon-o-arrow-down-tray')

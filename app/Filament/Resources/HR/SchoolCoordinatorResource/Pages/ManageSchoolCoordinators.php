@@ -20,6 +20,12 @@ class ManageSchoolCoordinators extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('print_all_bc_cards')
+                ->label('Cetak Semua Kartu Peserta (2/A4)')
+                ->icon('heroicon-o-printer')
+                ->color('warning')
+                ->url(fn (): string => route('report.brain-champion-cards-all'))
+                ->openUrlInNewTab(),
             Action::make('export_excel')
                 ->label('Export Excel Kontak (.xlsx)')
                 ->icon('heroicon-o-arrow-down-tray')

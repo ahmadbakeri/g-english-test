@@ -184,6 +184,14 @@ class SchoolCoordinatorResource extends Resource
                     ->alignCenter(),
             ])
             ->recordActions([
+                \Filament\Actions\Action::make('print_cards')
+                    ->label('Cetak Kartu (2/A4)')
+                    ->icon('heroicon-o-printer')
+                    ->color('warning')
+                    ->button()
+                    ->size('sm')
+                    ->url(fn (User $record): string => route('report.brain-champion-cards-all', ['school_user_id' => $record->id]))
+                    ->openUrlInNewTab(),
                 EditAction::make()
                     ->label('Edit')
                     ->button()
