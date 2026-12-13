@@ -48,6 +48,12 @@
                     <span>Cetak Semua Kartu Peserta (2/A4)</span>
                 </a>
             @endif
+            <a href="{{ \App\Filament\School\Pages\SchoolProfile::getUrl() }}"
+               class="gx-welcome-date-pill"
+               style="background:#0f172a; color:#ffffff; font-weight:800; text-decoration:none;">
+                <x-heroicon-o-building-office-2 style="width: 1rem; height: 1rem; color: #fbb900;" />
+                <span>Edit Data Sekolah</span>
+            </a>
             <a href="{{ asset('juknis/Juknis-Lomba-Brain-Champion-G-English.pdf') }}?v=2"
                download="Juknis-Lomba-Brain-Champion-G-English.pdf"
                target="_blank"
