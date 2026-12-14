@@ -8,8 +8,11 @@ use App\Models\Admission;
 use App\Models\Student;
 use App\Models\User;
 use BackedEnum;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -22,13 +25,8 @@ class SchoolProfile extends Page
 
     protected string $view = 'filament.school.pages.school-profile';
 
-    public string $username = '';
-    public string $name = '';
-    public string $pic_name = '';
-    public string $pic_phone = '';
-    public string $email = '';
-    public string $new_password = '';
-    public string $new_password_confirmation = '';
+    /** @var array<string, mixed>|null */
+    public ?array $data = [];
 
     public static function getNavigationLabel(): string
     {
@@ -37,7 +35,12 @@ class SchoolProfile extends Page
 
     public function getTitle(): string
     {
-        return 'Edit Data Sekolah & Guru Pendamping';
+        return 'Data Sekolah & Guru Pendamping';
+    }
+
+    public function getSubheading(): ?string
+    {
+        return 'Perbarui identitas sekolah, kontak Guru Pendamping, email, atau password login sekolah.';
     }
 
     public static function canAccess(): bool
@@ -55,39 +58,109 @@ class SchoolProfile extends Page
 
         $picInfo = SchoolCoordinatorResource::resolvePicInfo($user);
 
-        $this->username = (string) ($user->username ?? '');
-        $this->name = (string) ($user->name ?? '');
-        $this->pic_name = $picInfo['name'] === '-' ? '' : $picInfo['name'];
-        $this->pic_phone = $picInfo['phone'] === '-' ? '' : $picInfo['phone'];
-        $this->email = (string) ($user->email ?? '');
+        $this->form->fill([
+            'username' => (string) ($user->username ?? ''),
+            'name' => (string) ($user->name ?? ''),
+            'pic_name' => $picInfo['name'] === '-' ? '' : $picInfo['name'],
+            'pic_phone' => $picInfo['phone'] === '-' ? '' : $picInfo['phone'],
+            'email' => (string) ($user->email ?? ''),
+            'new_password' => '',
+            'new_password_confirmation' => '',
+        ]);
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema
+            ->statePath('data')
+            ->components([
+                Section::make('Identitas Sekolah & Guru Pendamping')
+                    ->description('Data ini digunakan pada kartu peserta, daftar delegasi, dan kontak panitia Brain Champion.')
+                    ->icon('heroicon-o-building-office-2')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('username')
+                            ->label('ID Akun Sekolah')
+                            ->prefixIcon('heroicon-o-identification')
+                            ->disabled()
+                            ->dehydrated(false)
+                            ->helperText('ID login sekolah bersifat tetap dan tidak dapat diubah.'),
+                        TextInput::make('name')
+                            ->label('Nama Sekolah')
+                            ->prefixIcon('heroicon-o-academic-cap')
+                            ->placeholder('Contoh: SDN 1 Tanjung')
+                            ->required()
+                            ->minLength(3)
+                            ->maxLength(255)
+                            ->helperText('Perubahan nama sekolah otomatis diperbarui pada seluruh data peserta BC sekolah Anda.'),
+                        TextInput::make('pic_name')
+                            ->label('Nama Guru Pendamping')
+                            ->prefixIcon('heroicon-o-user')
+                            ->placeholder('Contoh: Ibu Rina Marlina, S.Pd.')
+                            ->required()
+                            ->minLength(2)
+                            ->maxLength(255),
+                        TextInput::make('pic_phone')
+                            ->label('No. WA / HP Guru Pendamping')
+                            ->prefixIcon('heroicon-o-phone')
+                            ->tel()
+                            ->placeholder('Contoh: 081234567890')
+                            ->required()
+                            ->minLength(8)
+                            ->maxLength(30),
+                        TextInput::make('email')
+                            ->label('Email Sekolah / Pendamping')
+                            ->prefixIcon('heroicon-o-envelope')
+                            ->email()
+                            ->placeholder('Contoh: koordinator@sekolah.sch.id')
+                            ->required()
+                            ->maxLength(255)
+                            ->rule(fn () => Rule::unique('users', 'email')->ignore(Auth::id()))
+                            ->columnSpanFull(),
+                    ]),
+
+                Section::make('Keamanan Akun (Ganti Password / PIN)')
+                    ->description('Kosongkan kedua kolom di bawah jika tidak ingin mengganti password login sekolah.')
+                    ->icon('heroicon-o-lock-closed')
+                    ->columns(2)
+                    ->collapsible()
+                    ->schema([
+                        TextInput::make('new_password')
+                            ->label('Password / PIN Baru (Opsional)')
+                            ->password()
+                            ->revealable()
+                            ->minLength(4)
+                            ->maxLength(50)
+                            ->placeholder('Minimal 4 karakter')
+                            ->same('new_password_confirmation')
+                            ->validationMessages([
+                                'same' => 'Password baru dan konfirmasi password tidak cocok.',
+                            ]),
+                        TextInput::make('new_password_confirmation')
+                            ->label('Ulangi Password / PIN Baru')
+                            ->password()
+                            ->revealable()
+                            ->maxLength(50)
+                            ->placeholder('Ketik ulang password baru')
+                            ->requiredWith('new_password')
+                            ->validationMessages([
+                                'required_with' => 'Mohon ketik ulang password baru untuk konfirmasi.',
+                            ]),
+                    ]),
+            ]);
     }
 
     public function save(): void
     {
         /** @var User $user */
         $user = Auth::user();
+        $data = $this->form->getState();
 
-        $validated = $this->validate([
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-            'pic_name' => ['required', 'string', 'min:2', 'max:255'],
-            'pic_phone' => ['required', 'string', 'min:8', 'max:30'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'new_password' => ['nullable', 'string', 'min:4', 'max:50', 'confirmed'],
-        ], [
-            'name.required' => 'Nama sekolah wajib diisi.',
-            'pic_name.required' => 'Nama Guru Pendamping wajib diisi.',
-            'pic_phone.required' => 'No. WA / HP Guru Pendamping wajib diisi.',
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email ini sudah digunakan akun lain.',
-            'new_password.min' => 'Password baru minimal 4 karakter.',
-            'new_password.confirmed' => 'Konfirmasi password baru tidak cocok.',
-        ]);
-
-        $cleanName = trim((string) preg_replace('/\s+/', ' ', $validated['name']));
-        $cleanPicName = trim((string) $validated['pic_name']);
-        $cleanPicPhone = preg_replace('/\s+/', '', trim((string) $validated['pic_phone'])) ?: trim((string) $validated['pic_phone']);
-        $cleanEmail = strtolower(trim((string) $validated['email']));
+        $cleanName = trim((string) preg_replace('/\s+/', ' ', (string) ($data['name'] ?? '')));
+        $cleanPicName = trim((string) ($data['pic_name'] ?? ''));
+        $cleanPicPhone = preg_replace('/\s+/', '', trim((string) ($data['pic_phone'] ?? ''))) ?: trim((string) ($data['pic_phone'] ?? ''));
+        $cleanEmail = strtolower(trim((string) ($data['email'] ?? '')));
+        $newPassword = trim((string) ($data['new_password'] ?? ''));
 
         $oldName = trim((string) $user->name);
 
@@ -98,8 +171,8 @@ class SchoolProfile extends Page
             'email' => $cleanEmail,
         ];
 
-        if (trim($this->new_password) !== '') {
-            $updates['password'] = Hash::make(trim($this->new_password));
+        if ($newPassword !== '') {
+            $updates['password'] = Hash::make($newPassword);
         }
 
         $user->update($updates);
@@ -117,12 +190,15 @@ class SchoolProfile extends Page
                 ]);
         }
 
-        $this->name = $cleanName;
-        $this->pic_name = $cleanPicName;
-        $this->pic_phone = $cleanPicPhone;
-        $this->email = $cleanEmail;
-        $this->new_password = '';
-        $this->new_password_confirmation = '';
+        $this->form->fill([
+            'username' => (string) ($user->username ?? ''),
+            'name' => $cleanName,
+            'pic_name' => $cleanPicName,
+            'pic_phone' => $cleanPicPhone,
+            'email' => $cleanEmail,
+            'new_password' => '',
+            'new_password_confirmation' => '',
+        ]);
 
         Notification::make()
             ->title('Data sekolah & guru pendamping berhasil disimpan!')
