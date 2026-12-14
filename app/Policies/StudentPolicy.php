@@ -14,22 +14,24 @@ class StudentPolicy
     
     public function viewAny(AuthUser $authUser): bool
     {
-        return $authUser->can('ViewAny:Student');
+        return ($authUser->role ?? null) === 'school' || $authUser->can('ViewAny:Student');
     }
 
     public function view(AuthUser $authUser, Student $student): bool
     {
-        return $authUser->can('View:Student');
+        return (($authUser->role ?? null) === 'school' && (int) $student->school_user_id === (int) $authUser->id)
+            || $authUser->can('View:Student');
     }
 
     public function create(AuthUser $authUser): bool
     {
-        return $authUser->can('Create:Student');
+        return ($authUser->role ?? null) === 'school' || $authUser->can('Create:Student');
     }
 
     public function update(AuthUser $authUser, Student $student): bool
     {
-        return $authUser->can('Update:Student');
+        return (($authUser->role ?? null) === 'school' && (int) $student->school_user_id === (int) $authUser->id)
+            || $authUser->can('Update:Student');
     }
 
     public function delete(AuthUser $authUser, Student $student): bool

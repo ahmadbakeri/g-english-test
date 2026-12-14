@@ -35,6 +35,7 @@ class ManageSchoolParticipants extends ManageRecords
                 ->label('Tambah Peserta Brain Champion')
                 ->icon('heroicon-o-user-plus')
                 ->color('primary')
+                ->authorize(fn (): bool => auth()->check() && auth()->user()->role === 'school')
                 ->slideOver()
                 ->modalWidth('4xl')
                 ->successNotificationTitle('Peserta Brain Champion berhasil ditambahkan!')
