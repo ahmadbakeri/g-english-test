@@ -36,4 +36,11 @@ class ManageSchoolCoordinators extends ManageRecords
                 }),
         ];
     }
+
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            \App\Filament\Widgets\BrainChampionQuotaWidget::class,
+        ];
+    }
 }

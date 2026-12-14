@@ -21,6 +21,7 @@ class Dashboard extends \Filament\Pages\Dashboard
         return [
             \App\Filament\Widgets\WelcomeWidget::class,
             \App\Filament\Widgets\StatsOverviewWidget::class,
+            \App\Filament\Widgets\BrainChampionQuotaWidget::class,
             \App\Filament\Widgets\QuickLinksWidget::class,
             \App\Filament\Widgets\RecentActivityWidget::class,
         ];
