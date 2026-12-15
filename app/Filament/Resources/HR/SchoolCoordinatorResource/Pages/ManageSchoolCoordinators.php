@@ -65,7 +65,7 @@ class ManageSchoolCoordinators extends ManageRecords
 
                         foreach ($rows as $row) {
                             [, $idSekolah, $namaSekolah, $jenjang, $namaGuru, $hp, $email, $jumlah] = $row;
-                            $contactName = "Pendamping Brain Champion 27 - {$namaGuru} - {$namaSekolah}";
+                            $contactName = "BC - {$namaSekolah} - {$namaGuru}";
                             $intlPhone = self::normalizePhoneIntl((string) $hp);
 
                             fputcsv($out, [
@@ -95,7 +95,7 @@ class ManageSchoolCoordinators extends ManageRecords
                     $lines = [];
                     foreach ($rows as $row) {
                         [, $idSekolah, $namaSekolah, $jenjang, $namaGuru, $hp, $email, $jumlah] = $row;
-                        $contactName = "Pendamping Brain Champion 27 - {$namaGuru} - {$namaSekolah}";
+                        $contactName = "BC - {$namaSekolah} - {$namaGuru}";
                         $intlPhone = self::normalizePhoneIntl((string) $hp);
 
                         $lines[] = 'BEGIN:VCARD';
