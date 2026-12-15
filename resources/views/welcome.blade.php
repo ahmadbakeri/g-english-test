@@ -70,10 +70,10 @@
                         Log In
                     </a>
 
-                    <a href="{{ route('admission') }}" class="inline-flex items-center gap-1.5 bg-genza-blue hover:bg-[#083568] text-white font-bold px-4 py-2.5 sm:px-6 sm:py-2.5 text-xs sm:text-sm md:text-base rounded-full border-2 border-genza-blue hover:-translate-y-0.5 transition-all shadow-md shadow-[#0a4282]/25">
+                    <button type="button" onclick="openDaftarModal()" class="inline-flex items-center gap-1.5 bg-genza-blue hover:bg-[#083568] text-white font-bold px-4 py-2.5 sm:px-6 sm:py-2.5 text-xs sm:text-sm md:text-base rounded-full border-2 border-genza-blue hover:-translate-y-0.5 transition-all shadow-md shadow-[#0a4282]/25 cursor-pointer">
                         <span>Daftar</span>
                         <svg class="w-4 h-4 text-genza-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
-                    </a>
+                    </button>
                 </div>
             </div>
         </div>
@@ -356,7 +356,77 @@
         </div>
     </footer>
 
-    <!-- Theme Toggle Script -->
+    <!-- Pop-up Modal: Pilih Jenis Pendaftaran -->
+    <div id="daftar-modal" onclick="if (event.target === this) closeDaftarModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="daftar-modal-title">
+        <div class="bg-white dark:bg-slate-900 border-2 border-genza-blue/20 dark:border-slate-700 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative">
+            <button type="button" onclick="closeDaftarModal()" aria-label="Tutup" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center font-bold transition cursor-pointer">
+                ✕
+            </button>
+
+            <div class="mb-5 pr-8">
+                <span class="inline-block px-3 py-1 rounded-full bg-genza-yellow/20 text-genza-blue dark:text-genza-yellow text-xs font-extrabold uppercase tracking-wider mb-2">
+                    Pilih Pendaftaran
+                </span>
+                <h3 id="daftar-modal-title" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                    Mau Daftar Apa?
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+                    Silakan pilih jenis pendaftaran yang sesuai di bawah ini:
+                </p>
+            </div>
+
+            <div class="space-y-3.5">
+                <a href="{{ route('brain-champion.register') }}" class="group flex items-start gap-4 p-4 rounded-2xl border-2 border-amber-300 dark:border-amber-600/70 bg-amber-50/70 dark:bg-amber-950/30 hover:border-genza-yellow hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-genza-yellow text-genza-blue flex items-center justify-center text-2xl shrink-0 shadow-sm">
+                        🏆
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-extrabold text-base text-genza-blue dark:text-genza-yellow group-hover:underline">
+                            Daftar G-English Brain Champion
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                            Pendaftaran lomba Bahasa Inggris offline antar sekolah tingkat SD/MI (Kelas 4–6) &amp; SMP/MTs (Kelas 7–9).
+                        </p>
+                    </div>
+                    <span class="self-center text-genza-blue dark:text-genza-yellow font-black text-lg">&rarr;</span>
+                </a>
+
+                <a href="{{ route('admission') }}" class="group flex items-start gap-4 p-4 rounded-2xl border-2 border-blue-200 dark:border-slate-700 bg-blue-50/60 dark:bg-slate-800/70 hover:border-genza-blue dark:hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-genza-blue text-white flex items-center justify-center text-2xl shrink-0 shadow-sm">
+                        📚
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-extrabold text-base text-genza-blue dark:text-white group-hover:underline">
+                            Daftar Bimbel G-English
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                            Pendaftaran siswa kursus / bimbingan belajar Bahasa Inggris reguler (Survival English, dll.).
+                        </p>
+                    </div>
+                    <span class="self-center text-genza-blue dark:text-blue-400 font-black text-lg">&rarr;</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal & Theme Toggle Script -->
+    <script>
+        function openDaftarModal() {
+            var m = document.getElementById('daftar-modal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeDaftarModal() {
+            var m = document.getElementById('daftar-modal');
+            if (!m) return;
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeDaftarModal();
+        });
+    </script>
     <script>
         var themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
         var themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
