@@ -237,7 +237,7 @@
                 <tr>
                     <td style="width: 28%; text-align: left; vertical-align: middle;">
                         @if (!empty($logoLeftBase64))
-                            <img src="data:image/png;base64,{{ $logoLeftBase64 }}" style="height: 13.5mm;" alt="Genza Education">
+                            <img src="data:image/jpeg;base64,{{ $logoLeftBase64 }}" style="height: 13.5mm;" alt="Genza Education">
                         @endif
                     </td>
                     <td style="width: 44%; text-align: center; vertical-align: middle;">
@@ -246,7 +246,7 @@
                     </td>
                     <td style="width: 28%; text-align: right; vertical-align: middle;">
                         @if (!empty($logoRightBase64))
-                            <img src="data:image/png;base64,{{ $logoRightBase64 }}" style="height: 13mm;" alt="Genza English">
+                            <img src="data:image/jpeg;base64,{{ $logoRightBase64 }}" style="height: 13mm;" alt="Genza English">
                         @endif
                         <div class="serial-no">{{ $serial }}</div>
                     </td>

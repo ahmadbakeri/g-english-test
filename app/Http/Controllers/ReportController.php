@@ -238,8 +238,8 @@ class ReportController extends Controller
 
     protected function brainChampionCertificateAssets(): array
     {
-        $logoLeftPath = public_path('images/logo-genza-education.png');
-        $logoRightPath = public_path('images/logo.png');
+        $logoLeftPath = public_path('images/logo-genza-education-cert.jpg');
+        $logoRightPath = public_path('images/logo-genza-english-cert.jpg');
 
         $bgSvg = <<<'SVG'
 <svg viewBox="0 0 1122 794" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
