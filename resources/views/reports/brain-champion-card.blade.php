@@ -186,13 +186,22 @@
                                 <td class="info-label">NISN</td>
                                 <td class="info-val">: {{ $student->nisn ?: '-' }}</td>
                             </tr>
+                            @php
+                                $isInternalParticipant = strcasecmp(trim((string) $student->education_level), 'Internal') === 0;
+                                $schoolDisplay = $isInternalParticipant
+                                    ? 'Internal Genza English' . ($student->school_name ? ' (' . $student->school_name . ')' : '')
+                                    : ($student->school_name ?: '-');
+                                $levelDisplay = $isInternalParticipant
+                                    ? 'Internal Genza English'
+                                    : ($student->education_level ?: 'SD/SMP');
+                            @endphp
                             <tr>
                                 <td class="info-label">Asal Sekolah</td>
-                                <td class="info-val">: {{ $student->school_name ?: '-' }}</td>
+                                <td class="info-val">: {{ $schoolDisplay }}</td>
                             </tr>
                             <tr>
                                 <td class="info-label">Kategori &amp; Jenjang</td>
-                                <td class="info-val">: {{ $student->class_name ?: '-' }} ({{ $student->education_level ?: 'SD/SMP' }})</td>
+                                <td class="info-val">: {{ $student->class_name ?: '-' }} ({{ $levelDisplay }})</td>
                             </tr>
                             <tr>
                                 <td class="info-label">Orang Tua / Pendamping</td>

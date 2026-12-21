@@ -129,13 +129,14 @@
             @php
                 $levelData = $hierarchy['levels'][$level] ?? ['schools' => [], 'schoolCount' => 0, 'studentCount' => 0, 'bcCount' => 0];
                 $isLevelOpen = in_array($level, $openLevels, true) || ($hasSearch && $levelData['studentCount'] > 0);
-                $levelHeading = $level === 'Internal' ? 'Peserta Internal' : "Jenjang {$level}";
+                $isInternalSection = $level === 'Internal';
+                $levelHeading = $isInternalSection ? 'Internal Genza English' : "Jenjang {$level}";
             @endphp
 
-            <div class="gx-level-card" wire:key="ext-lvl-{{ $level }}">
-                <button type="button" wire:click="toggleLevel('{{ $level }}')" class="gx-level-btn">
+            <div class="gx-level-card" wire:key="ext-lvl-{{ $level }}" @if($isInternalSection) style="border-color:rgba(251,185,0,0.65);box-shadow:0 0 0 2px rgba(251,185,0,0.18);" @endif>
+                <button type="button" wire:click="toggleLevel('{{ $level }}')" class="gx-level-btn" @if($isInternalSection) style="background:linear-gradient(135deg,#0a4282 0%,#1d4ed8 65%,#b45309 100%);" @endif>
                     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
-                        <span class="gx-level-tag">{{ $level }}</span>
+                        <span class="gx-level-tag" @if($isInternalSection) style="background:#fbb900;color:#0a4282;" @endif>{{ $isInternalSection ? 'INTERNAL' : $level }}</span>
                         <span>{{ $levelHeading }}</span>
                         <span class="gx-glass-pill">{{ number_format($levelData['schoolCount'], 0, ',', '.') }} sekolah</span>
                         <span class="gx-glass-pill">{{ number_format($levelData['studentCount'], 0, ',', '.') }} siswa</span>
@@ -229,7 +230,12 @@
                                                                             <td class="gx-mono">{{ $i + 1 }}</td>
                                                                             <td class="gx-mono">{{ $student->user?->username ?: ($student->competition_code ?: $student->nis) }}</td>
                                                                             <td class="gx-mono">{{ $student->nisn ?: '-' }}</td>
-                                                                            <td style="font-weight:700;color:#0a4282;" class="dark:!text-sky-300">{{ $student->name }}</td>
+                                                                            <td style="font-weight:700;color:#0a4282;" class="dark:!text-sky-300">
+                                                {{ $student->name }}
+                                                @if ($isInternalSection)
+                                                    <span class="gx-pill gx-pill-gold" style="margin-left:0.35rem;padding:0.08rem 0.45rem;font-size:0.65rem;">Internal Genza English</span>
+                                                @endif
+                                            </td>
                                                                             <td>
                                                                                 @if ($isBc)
                                                                                     <span class="gx-pill gx-pill-gold" style="padding:0.1rem 0.5rem;font-size:0.68rem;">Brain Champion</span>
@@ -269,7 +275,15 @@
                                                                     <div wire:click="startInlineEdit({{ $student->id }})" style="cursor:pointer;">
                                                                         <div class="gx-kv"><span class="gx-kv-k">No</span><span class="gx-kv-v gx-mono">{{ $i + 1 }}</span></div>
                                                                         <div class="gx-kv"><span class="gx-kv-k">Username / Kode</span><span class="gx-kv-v gx-mono">{{ $student->user?->username ?: ($student->competition_code ?: $student->nis) }}</span></div>
-                                                                        <div class="gx-kv"><span class="gx-kv-k">Nama</span><span class="gx-kv-v" style="color:#0a4282;font-weight:700;">{{ $student->name }}</span></div>
+                                                                        <div class="gx-kv">
+                                                                            <span class="gx-kv-k">Nama</span>
+                                                                            <span class="gx-kv-v" style="color:#0a4282;font-weight:700;">
+                                                                                {{ $student->name }}
+                                                                                @if ($isInternalSection)
+                                                                                    <span class="gx-pill gx-pill-gold" style="margin-left:0.25rem;padding:0.06rem 0.4rem;font-size:0.62rem;">Internal Genza English</span>
+                                                                                @endif
+                                                                            </span>
+                                                                        </div>
                                                                         <div class="gx-kv">
                                                                             <span class="gx-kv-k">Program</span>
                                                                             <span class="gx-kv-v">
