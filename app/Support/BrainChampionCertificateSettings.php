@@ -13,9 +13,9 @@ class BrainChampionCertificateSettings
         return [
             'published' => false,
             'published_at' => null,
-            'sig1_name' => 'Pimpinan Genza Education Center',
-            'sig1_title' => 'Kepala Cabang Tanjung PHM Noor',
-            'sig2_name' => 'Ahmad Bakeri',
+            'sig1_name' => 'Nornina',
+            'sig1_title' => 'Branch Manager Genza Tanjung PHM Noor',
+            'sig2_name' => 'Rizhan Riyadi',
             'sig2_title' => 'Ketua Panitia Brain Champion 2027',
             'event_date' => 'Tanjung, 12 Januari 2027',
         ];
