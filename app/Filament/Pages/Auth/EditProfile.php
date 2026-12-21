@@ -41,7 +41,7 @@ class EditProfile extends BaseEditProfile
                     ->disk(fn (): string => \App\Models\User::avatarDisk())
                     ->directory('avatars')
                     ->visibility('public')
-                    ->maxSize(4096)
+                    ->maxSize(10240)
                     ->columnSpanFull(),
                 
                 \Filament\Forms\Components\Hidden::make('delete_avatar')
