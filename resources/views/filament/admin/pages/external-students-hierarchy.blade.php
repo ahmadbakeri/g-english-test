@@ -125,17 +125,18 @@
             </div>
         @endif
 
-        @foreach (['SD', 'MI', 'SMP', 'MTs'] as $level)
+        @foreach (['Internal', 'SD', 'MI', 'SMP', 'MTs'] as $level)
             @php
                 $levelData = $hierarchy['levels'][$level] ?? ['schools' => [], 'schoolCount' => 0, 'studentCount' => 0, 'bcCount' => 0];
                 $isLevelOpen = in_array($level, $openLevels, true) || ($hasSearch && $levelData['studentCount'] > 0);
+                $levelHeading = $level === 'Internal' ? 'Peserta Internal' : "Jenjang {$level}";
             @endphp
 
             <div class="gx-level-card" wire:key="ext-lvl-{{ $level }}">
                 <button type="button" wire:click="toggleLevel('{{ $level }}')" class="gx-level-btn">
                     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
                         <span class="gx-level-tag">{{ $level }}</span>
-                        <span>Jenjang {{ $level }}</span>
+                        <span>{{ $levelHeading }}</span>
                         <span class="gx-glass-pill">{{ number_format($levelData['schoolCount'], 0, ',', '.') }} sekolah</span>
                         <span class="gx-glass-pill">{{ number_format($levelData['studentCount'], 0, ',', '.') }} siswa</span>
                         @if ($levelData['bcCount'] > 0 && $programFilter === 'all')
@@ -151,7 +152,7 @@
                     <div class="gx-level-body">
                         @if (empty($levelData['schools']))
                             <div style="font-size:0.84rem;color:#64748b;padding:0.25rem 0.5rem;">
-                                Belum ada siswa terdaftar di jenjang {{ $level }} untuk filter ini.
+                                Belum ada siswa terdaftar di {{ $level === 'Internal' ? 'Peserta Internal' : 'jenjang ' . $level }} untuk filter ini.
                             </div>
                         @else
                             @foreach ($levelData['schools'] as $sIdx => $school)

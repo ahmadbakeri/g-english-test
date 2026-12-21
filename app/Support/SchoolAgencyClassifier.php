@@ -79,6 +79,9 @@ class SchoolAgencyClassifier
     public static function classifyLevel(?string $schoolName, ?string $educationLevel = null, ?string $className = null): string
     {
         $edu = strtoupper(trim((string) $educationLevel));
+        if ($edu === 'INTERNAL') {
+            return 'Internal';
+        }
         if ($edu === 'MI') {
             return 'MI';
         }

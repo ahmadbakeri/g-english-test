@@ -317,6 +317,7 @@ class ListExternalStudents extends ListRecords
                 : [];
 
             $levels = [
+                'Internal' => ['schools' => [], 'schoolCount' => 0, 'studentCount' => 0, 'bcCount' => 0],
                 'SD' => ['schools' => [], 'schoolCount' => 0, 'studentCount' => 0, 'bcCount' => 0],
                 'MI' => ['schools' => [], 'schoolCount' => 0, 'studentCount' => 0, 'bcCount' => 0],
                 'SMP' => ['schools' => [], 'schoolCount' => 0, 'studentCount' => 0, 'bcCount' => 0],

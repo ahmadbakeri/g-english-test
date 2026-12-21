@@ -70,6 +70,7 @@ class ExternalStudentResource extends Resource
             Forms\Components\Select::make('education_level')
                 ->label('Jenjang')
                 ->options([
+                    'Internal' => 'Peserta Internal',
                     'SD' => 'SD',
                     'MI' => 'MI',
                     'SMP' => 'SMP',
