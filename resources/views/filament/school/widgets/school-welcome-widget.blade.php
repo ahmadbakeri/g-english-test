@@ -47,6 +47,15 @@
                     <x-heroicon-o-printer style="width: 1rem; height: 1rem; color: #ffffff;" />
                     <span>Cetak Semua Kartu Peserta (2/A4)</span>
                 </a>
+                @if(\App\Support\BrainChampionCertificateSettings::isPublished())
+                    <a href="{{ route('report.brain-champion-certificates-all') }}"
+                       target="_blank"
+                       class="gx-welcome-date-pill"
+                       style="background:#d97706; color:#ffffff; font-weight:800; text-decoration:none;">
+                        <x-heroicon-o-academic-cap style="width: 1rem; height: 1rem; color: #ffffff;" />
+                        <span>Download Semua Sertifikat</span>
+                    </a>
+                @endif
             @endif
             <a href="{{ \App\Filament\School\Pages\SchoolProfile::getUrl() }}"
                class="gx-welcome-date-pill"

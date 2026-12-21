@@ -250,6 +250,7 @@
                                                                             <td style="text-align:right;white-space:nowrap;" onclick="event.stopPropagation()">
                                                                                 @if ($isBc)
                                                                                     <a href="{{ route('report.brain-champion-card', $student->id) }}" target="_blank" class="gx-btn gx-btn-card">Kartu</a>
+                                                                                    <a href="{{ route('report.brain-champion-certificate', $student->id) }}" target="_blank" class="gx-btn" style="background:#0a2240;color:#fbb900;">Sertifikat</a>
                                                                                 @endif
                                                                                 <button type="button" wire:click.stop="deleteStudent({{ $student->id }})" wire:confirm="Hapus siswa {{ $student->name }}?" class="gx-btn gx-btn-del">Hapus</button>
                                                                             </td>
@@ -302,6 +303,7 @@
                                                                     <div class="gx-m-actions">
                                                                         @if ($isBc)
                                                                             <a href="{{ route('report.brain-champion-card', $student->id) }}" target="_blank" class="gx-btn gx-btn-card">Kartu</a>
+                                                                            <a href="{{ route('report.brain-champion-certificate', $student->id) }}" target="_blank" class="gx-btn" style="background:#0a2240;color:#fbb900;">Sertifikat</a>
                                                                         @endif
                                                                         <button type="button" wire:click.stop="deleteStudent({{ $student->id }})" wire:confirm="Hapus siswa {{ $student->name }}?" class="gx-btn gx-btn-del">Hapus</button>
                                                                     </div>

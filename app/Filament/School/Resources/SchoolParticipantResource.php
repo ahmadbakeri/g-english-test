@@ -344,6 +344,15 @@ class SchoolParticipantResource extends Resource
                     ->size('sm')
                     ->url(fn (Student $record): string => route('report.brain-champion-card', $record->id))
                     ->openUrlInNewTab(),
+                \Filament\Actions\Action::make('print_certificate')
+                    ->label('Sertifikat')
+                    ->icon('heroicon-o-academic-cap')
+                    ->color('warning')
+                    ->button()
+                    ->size('sm')
+                    ->url(fn (Student $record): string => route('report.brain-champion-certificate', $record->id))
+                    ->openUrlInNewTab()
+                    ->visible(fn (): bool => \App\Support\BrainChampionCertificateSettings::isPublished()),
             ]);
     }
 

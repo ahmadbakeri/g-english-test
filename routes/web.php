@@ -161,6 +161,14 @@ Route::get('/reports/brain-champion-cards-all', [\App\Http\Controllers\ReportCon
     ->name('report.brain-champion-cards-all')
     ->middleware(['auth']);
 
+Route::get('/reports/brain-champion-certificate/{student_id}', [\App\Http\Controllers\ReportController::class, 'printBrainChampionCertificate'])
+    ->name('report.brain-champion-certificate')
+    ->middleware(['auth']);
+
+Route::get('/reports/brain-champion-certificates-all', [\App\Http\Controllers\ReportController::class, 'printAllBrainChampionCertificates'])
+    ->name('report.brain-champion-certificates-all')
+    ->middleware(['auth']);
+
 Route::get('/avatar-proxy', function (\Illuminate\Http\Request $request) {
     $path = (string) $request->query('path', '');
     if ($path === '' || str_contains($path, '..') || str_starts_with($path, '/') || str_starts_with($path, '\\')) {

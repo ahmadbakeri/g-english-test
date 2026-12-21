@@ -193,6 +193,18 @@ class ManageSchoolParticipants extends ManageRecords
                     ->where('course_level', BrainChampionRegistration::EVENT_TAG)
                     ->exists()),
 
+            Action::make('print_all_certificates')
+                ->label('Download Semua Sertifikat')
+                ->icon('heroicon-o-academic-cap')
+                ->color('info')
+                ->url(fn (): string => route('report.brain-champion-certificates-all'))
+                ->openUrlInNewTab()
+                ->visible(fn (): bool => \App\Support\BrainChampionCertificateSettings::isPublished()
+                    && Student::where('school_user_id', auth()->id())
+                        ->where('student_type', 'external')
+                        ->where('course_level', BrainChampionRegistration::EVENT_TAG)
+                        ->exists()),
+
             Action::make('download_template')
                 ->label('Download Template Excel (.xlsx)')
                 ->icon('heroicon-o-arrow-down-tray')

@@ -736,6 +736,55 @@ class ListExternalStudents extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('publish_bc_certificates')
+                ->label(fn (): string => \App\Support\BrainChampionCertificateSettings::isPublished()
+                    ? 'Sertifikat BC: PUBLISHED'
+                    : 'Publish Sertifikat BC')
+                ->icon(fn (): string => \App\Support\BrainChampionCertificateSettings::isPublished()
+                    ? 'heroicon-o-check-badge'
+                    : 'heroicon-o-academic-cap')
+                ->color(fn (): string => \App\Support\BrainChampionCertificateSettings::isPublished()
+                    ? 'success'
+                    : 'warning')
+                ->modalHeading('Pengaturan & Publish Sertifikat Brain Champion')
+                ->modalDescription('Jika Publish diaktifkan, tombol Download Sertifikat akan langsung muncul di Portal Sekolah / Guru Pendamping. Admin tetap bisa preview sertifikat kapan saja.')
+                ->modalSubmitActionLabel('Simpan Pengaturan')
+                ->fillForm(fn (): array => \App\Support\BrainChampionCertificateSettings::get())
+                ->form([
+                    \Filament\Forms\Components\Toggle::make('published')
+                        ->label('Publish Sertifikat ke Guru Pendamping / Portal Sekolah')
+                        ->helperText('Matikan jika sertifikat belum siap dibagikan ke sekolah.')
+                        ->onColor('success')
+                        ->offColor('danger'),
+                    \Filament\Forms\Components\TextInput::make('sig1_name')
+                        ->label('Nama Penandatangan Kiri')
+                        ->required(),
+                    \Filament\Forms\Components\TextInput::make('sig1_title')
+                        ->label('Jabatan Penandatangan Kiri')
+                        ->required(),
+                    \Filament\Forms\Components\TextInput::make('sig2_name')
+                        ->label('Nama Penandatangan Kanan')
+                        ->required(),
+                    \Filament\Forms\Components\TextInput::make('sig2_title')
+                        ->label('Jabatan Penandatangan Kanan')
+                        ->required(),
+                    \Filament\Forms\Components\TextInput::make('event_date')
+                        ->label('Tempat & Tanggal Sertifikat')
+                        ->required(),
+                ])
+                ->action(function (array $data): void {
+                    $saved = \App\Support\BrainChampionCertificateSettings::save($data);
+
+                    Notification::make()
+                        ->title($saved['published']
+                            ? 'Sertifikat Brain Champion berhasil DIPUBLISH!'
+                            : 'Sertifikat Brain Champion ditarik (Unpublished).')
+                        ->body($saved['published']
+                            ? 'Guru pendamping sekarang dapat mengunduh sertifikat peserta di Portal Sekolah.'
+                            : 'Tombol download sertifikat sekarang disembunyikan dari Portal Sekolah.')
+                        ->color($saved['published'] ? 'success' : 'warning')
+                        ->send();
+                }),
             Actions\Action::make('download_pdf')
                 ->label('Download PDF')
                 ->icon('heroicon-o-document-arrow-down')
