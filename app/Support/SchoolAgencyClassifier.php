@@ -71,12 +71,19 @@ class SchoolAgencyClassifier
 
     /**
      * Classify a school/student into 'SD', 'MI', 'SMP', or 'MTs'.
+     *
+     * Note: Brain Champion registration stores 'SD' for SD/MI and 'SMP' for SMP/MTs,
+     * so Kemenag school_name patterns (MI/MIN/MIS/MIT/MTs/MTsN/MTsS) must take precedence
+     * over generic 'SD'/'SMP' education_level values.
      */
     public static function classifyLevel(?string $schoolName, ?string $educationLevel = null, ?string $className = null): string
     {
         $edu = strtoupper(trim((string) $educationLevel));
-        if (in_array($edu, ['SD', 'MI', 'SMP', 'MTS'], true)) {
-            return $edu === 'MTS' ? 'MTs' : $edu;
+        if ($edu === 'MI') {
+            return 'MI';
+        }
+        if ($edu === 'MTS') {
+            return 'MTs';
         }
 
         $name = trim((string) $schoolName);
@@ -87,12 +94,16 @@ class SchoolAgencyClassifier
             if (preg_match('/\b(?:MIN|MIS|MIT|MI)\s*\d*\b/iu', $name) || preg_match('/\bIBTIDAIYAH\b/iu', $name)) {
                 return 'MI';
             }
-            if (preg_match('/\b(?:SMPN|SMPS|SMP)\s*\d*\b/iu', $name)) {
+            if (preg_match('/\b(?:SMPIT|SMPN|SMPS|SMP)\s*\d*\b/iu', $name)) {
                 return 'SMP';
             }
-            if (preg_match('/\b(?:SDN|SDS|SD)\s*\d*\b/iu', $name)) {
+            if (preg_match('/\b(?:SDIT|SDN|SDS|SD)\s*\d*\b/iu', $name)) {
                 return 'SD';
             }
+        }
+
+        if (in_array($edu, ['SD', 'SMP'], true)) {
+            return $edu;
         }
 
         if (preg_match('/\b([789])\b/', (string) $className)) {
